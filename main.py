@@ -102,6 +102,27 @@ def save_csv(books_data, filename):
         writer.writeheader()
         writer.writerows(books_data)
 
+#Fonction pour recuperer les catégories
+def get_categories():
+    #on redefinis l'url grace a la méthode urljoin
+    response = requests.get(urljoin(BASE_URL, "index.html"))
+    soup = bs(response.text, "html.parser")
+
+    #on récuperes toutes les categories grace a la nav list
+    nav_list = soup.find("ul", class_="nav nav-list")
+    categories = nav_list.li.ul.find_all("li")
+
+    #on crée une liste de catégories avec les (noms , liens)
+    categories_list = []
+    for li in categories:
+        a = li.find("a")
+        name = a.get_text(strip=True)
+        href = a["href"]
+        full_link = urljoin(BASE_URL, href)
+        categories_list.append((name, full_link))
+
+    return categories_list
+
 #Fonction pour scraper la catégorie selectionnée grace a l'url de la catégorie
 def scrape_category(category_url, category_name=None):
     page_url = category_url
