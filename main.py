@@ -245,5 +245,22 @@ def scrape_site(mode="per_category"):
         print(f"Writing: {filename}")
         save_csv(all_books, filename)
 
+#fonction principale de notre script
+def main():
+    print("start")
+    print("ROOT_DIR =", ROOT_DIR)
+    print("CSV_DIR =", CSV_DIR)
+
+    #sys.argv est une liste d'argument (nom du script, mode choisi)
+    #cette ligne précise que si aucun mode n'est choisie le mode par defaut seras "per_category"
+    mode=sys.argv[1] if len(sys.argv) > 1 else "per_category"
+    print(f"Mode sélectionné : {mode} (per_category | all)")
+
+    #appel de clean_output
+    clean_output(mode)
+
+    #appel de scrape_site() avec le mode choisi
+    scrape_site(mode)
+
 if __name__ == "__main__":
     main()
