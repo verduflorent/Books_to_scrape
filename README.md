@@ -42,15 +42,15 @@ One_book/
 ## Installation
 
 1. Créer un environnement virtuel :
-python - m venv env
+python - m venv .env
 
 2. Activer l’environnement :
 
 Windows :
-env\Scripts\activate
+.env\Scripts\activate
 
 Mac/Linux :
-source env/bin/activate
+source .env/bin/activate
 
 3. Installer les dependances:
 pip install -r requirements.txt
