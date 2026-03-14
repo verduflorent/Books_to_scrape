@@ -102,7 +102,54 @@ def save_csv(books_data, filename):
         writer.writeheader()
         writer.writerows(books_data)
 
+#Fonction pour scraper la catégorie selectionnée grace a l'url de la catégorie
+def scrape_category(category_url, category_name=None):
+    page_url = category_url
+    books_data = []
+    i = 0
 
+    #la boucle while traite la page de notre site puis passe a la page suivante
+    while page_url:
+        response = requests.get(page_url)
+        soup = bs(response.text, "html.parser")
+
+        articles = soup.find_all("article", class_="product_pod")
+        #la boucle for traite chaque livre a l'interieur de notre page
+        for article in articles:
+            link = article.h3.a["href"]
+            full_link = urljoin(page_url, link)
+            book = extract(full_link)
+            books_data.append(book)
+
+            if category_name:
+                # création du dossier image pour la catégorie
+                cat_dir = IMG_DIR / sanitize_filename(category_name)
+                cat_dir.mkdir(parents=True, exist_ok=True)
+
+                # téléchargement des images
+                img_url = book["cover"]
+                img_path = cat_dir / f"{book['upc']}.jpg"
+                download_image(img_url, img_path)
+
+            #on incremente l'indice i pour compter le nombres de livres traités
+            i += 1
+            # on utilise le modulo pour compter tout les 50 livres traités
+            if i % 50 == 0:
+                if category_name:
+                    print(f"[{category_name}] {i} livres traités")
+                else:
+                    print(f"{i} livres traités")
+
+        #on definis li-next pour verifier la presence de la balise next sur notre page
+        li_next = soup.find("li", class_="next")
+        #si la balise est presente on reinjecte le prochain url a notre boucle while
+        if li_next:
+            next_link = li_next.a["href"]
+            page_url = urljoin(page_url, next_link)
+        else:
+            page_url = None
+    #on sauvegarde les données de books_data pour les reutiliser
+    return books_data
 
 if __name__ == "__main__":
     main()
