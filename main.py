@@ -176,5 +176,26 @@ def scrape_category(category_url, category_name=None):
 def sanitize_filename(name):
     return name.lower().replace(" ", "_")
 
+#Fonction pour DL les images
+def download_image(image_url, dest_path: Path):
+    # Si il n'y a pas d'images on arrete la fonction
+    if not image_url:
+        return
+    # Si le fichier existe deja on ne le telecharge pas
+    if dest_path.exists():
+        return
+
+    # (stream = True) permet de ne pas charger toute l'image d'un coup
+    response = requests.get(image_url, stream=True)
+    response.raise_for_status()
+
+    #wb = write binary obligatoire pour une image
+    with open(dest_path, "wb") as f:
+        # On dl l'image chunk par chunk (8 kb)
+        for chunk in response.iter_content(8192):
+            #on ignore les chunks vide
+            if chunk:
+                f.write(chunk)
+
 if __name__ == "__main__":
     main()
