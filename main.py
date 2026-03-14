@@ -1,16 +1,20 @@
-# This is a sample Python script.
+import requests
+from bs4 import BeautifulSoup as bs
+import csv
+from urllib.parse import urljoin
+import sys
+from pathlib import Path
 
-# Press Ctrl+F5 to execute it or replace it with your code.
-# Press Double Shift to search everywhere for classes, files, tool windows, actions, and settings.
+# L'url de base du site books to scrape
+BASE_URL = "https://books.toscrape.com/"
+ROOT_DIR = Path(__file__).resolve().parent.parent #racine du projet
+OUT_DIR = ROOT_DIR / "output"
+CSV_DIR = OUT_DIR / "csv"
+IMG_DIR = OUT_DIR / "images"
 
+# crée les dossiers s'ils n'existent pas
+CSV_DIR.mkdir(parents=True, exist_ok=True)
+IMG_DIR.mkdir(parents=True, exist_ok=True)
 
-def print_hi(name):
-    # Use a breakpoint in the code line below to debug your script.
-    print(f'Hi, {name}')  # Press F9 to toggle the breakpoint.
-
-
-# Press the green button in the gutter to run the script.
-if __name__ == '__main__':
-    print_hi('PyCharm')
-
-# See PyCharm help at https://www.jetbrains.com/help/pycharm/
+if __name__ == "__main__":
+    main()
