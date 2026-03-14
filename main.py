@@ -172,5 +172,9 @@ def scrape_category(category_url, category_name=None):
     #on sauvegarde les données de books_data pour les reutiliser
     return books_data
 
+#Fonction pour uniformiser les noms des fichiers
+def sanitize_filename(name):
+    return name.lower().replace(" ", "_")
+
 if __name__ == "__main__":
     main()
