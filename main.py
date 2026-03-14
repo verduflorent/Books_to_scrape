@@ -197,5 +197,22 @@ def download_image(image_url, dest_path: Path):
             if chunk:
                 f.write(chunk)
 
+#Fonction pour nettoyer les fichiers avant la réecriture
+def clean_output(mode):
+    #selection du mode
+    if mode == 'per_category':
+        #pour chaque fichier csv catégorie
+        for f in CSV_DIR.glob("*.csv"):
+            #unlink() supprimes le fichier avant de le réecrire
+            f.unlink()
+
+    elif mode == 'all':
+        #on cible le fichier books
+        f = CSV_DIR / "books.csv"
+        #si le fichier existe deja il est supprimé et réecris
+        if f.exists():
+            f.unlink()
+
+
 if __name__ == "__main__":
     main()
