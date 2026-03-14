@@ -16,5 +16,76 @@ IMG_DIR = OUT_DIR / "images"
 CSV_DIR.mkdir(parents=True, exist_ok=True)
 IMG_DIR.mkdir(parents=True, exist_ok=True)
 
+#Fonction d'extraction des données d'un seul livre
+def extract(book_url):
+    response = requests.get(book_url)
+    soup = bs(response.text, "html.parser")
+
+    #On definis les variables modifiables qu'on utiliseras dans la fonction
+    product_page_url = book_url
+    universal_product_code = ""
+    price_excluding_tax = ""
+    review_rating = 0
+
+    # UPC + prix HT
+    product_table = soup.find("table", class_="table table-striped")
+    for tr in product_table.find_all("tr"):
+        th = tr.find("th").get_text(strip=True)
+        td = tr.find("td").get_text(strip=True)
+        if th == "UPC":
+            universal_product_code = td
+        elif th == "Price (excl. tax)":
+            price_excluding_tax = td
+
+    # titre
+    title = soup.find("h1").get_text(strip=True)
+
+    # prix TTC
+    price_including_tax = soup.find("p", class_="price_color").get_text(strip=True)
+
+    # dispo
+    availability = soup.find("p", class_="instock availability").get_text(strip=True)
+
+    # description
+    desc_tag = soup.find(id="product_description")
+    description = desc_tag.find_next("p").get_text(strip=True) if desc_tag else ""
+
+    # catégorie
+    ul = soup.find("ul", class_="breadcrumb")
+    li_list = ul.find_all("li")
+    category = li_list[2].get_text(strip=True)
+
+    # review_rating
+    star_rating = soup.find("p", class_="star-rating")
+    star_list = star_rating["class"]
+    if "One" in star_list:
+        review_rating = 1
+    elif "Two" in star_list:
+        review_rating = 2
+    elif "Three" in star_list:
+        review_rating = 3
+    elif "Four" in star_list:
+        review_rating = 4
+    elif "Five" in star_list:
+        review_rating = 5
+
+    # cover src
+    cover = soup.find("div", class_="item active")
+    cover_url = urljoin(book_url, cover.img["src"]) if cover else ""
+
+    #On crée un dictionnaire avec les données qu'on a receuillies
+    return {
+        "url": product_page_url,
+        "upc": universal_product_code,
+        "title": title,
+        "taxed price": price_including_tax,
+        "off-tax price": price_excluding_tax,
+        "availability": availability,
+        "description": description,
+        "category": category,
+        "review": review_rating,
+        "cover": cover_url,
+    }
+
 if __name__ == "__main__":
     main()
