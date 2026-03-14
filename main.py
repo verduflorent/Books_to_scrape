@@ -87,5 +87,22 @@ def extract(book_url):
         "cover": cover_url,
     }
 
+#fonction pour sauvegarder les données dans un fichier csv
+#save_csv() prends une liste de dictionnaire + un nom de fichier et l'écris en csv
+def save_csv(books_data, filename):
+    fieldnames = ["url", "upc", "title", "taxed price", "off-tax price",
+                  "availability", "description", "category", "review", "cover"]
+
+    with open(filename, "w", newline="", encoding="utf-8-sig") as csvfile:
+        writer = csv.DictWriter(csvfile,
+                                fieldnames=fieldnames,
+                                delimiter=";",
+                                quoting=csv.QUOTE_ALL
+                                )
+        writer.writeheader()
+        writer.writerows(books_data)
+
+
+
 if __name__ == "__main__":
     main()
