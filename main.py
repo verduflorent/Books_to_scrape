@@ -213,6 +213,37 @@ def clean_output(mode):
         if f.exists():
             f.unlink()
 
+#Fonction pour changer entre le mode "per_category" et "all"
+def scrape_site(mode="per_category"):
+    cats= get_categories()
+    print(f"{len(cats)} categories trouvées")
+    #On definis all_books qui seras une liste de dictionnaire de tout nos livres
+    all_books=[]
+
+    #boucle for qui vas traiter chaque catégorie mais avec la condition du mode de scrap
+    for name, category_url in cats:
+        print(f"Scraping category: {name} ({category_url})")
+        books_data = scrape_category(category_url, category_name=name)
+
+        #le mode per category cree un csv par categorie
+        if mode == "per_category":
+            filename = CSV_DIR/ (sanitize_filename(name) + ".csv")
+            print(f"Writing: {filename}")
+            save_csv(books_data, filename)
+
+        #si mode = "all" alors on regroupes les données
+        elif mode == "all":
+            #on ajoute les données de books data a la liste globale
+            all_books.extend(books_data)
+
+        else:
+            raise ValueError(f"Invalid mode: {mode}")
+
+    #le mode all crée un seul csv avec tout nos livres
+    if mode == "all":
+        filename = CSV_DIR / "books.csv"
+        print(f"Writing: {filename}")
+        save_csv(all_books, filename)
 
 if __name__ == "__main__":
     main()
